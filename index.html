@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IELTS Writing Feedback Form</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f9f9f7; color: #1a1a18; padding: 2rem 1rem; }
+.wrap { max-width: 760px; margin: 0 auto; }
+.header { margin-bottom: 1.5rem; }
+.header h2 { font-size: 20px; font-weight: 500; margin-bottom: 4px; }
+.header p { font-size: 13px; color: #5f5e5a; }
+.meta-row { display: flex; gap: 10px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+.meta-row input, .meta-row select {
+  flex: 1; min-width: 140px; padding: 8px 10px; font-size: 13px;
+  border: 0.5px solid #b4b2a9; border-radius: 8px;
+  background: #fff; color: #1a1a18;
+}
+.criteria-grid { display: flex; flex-direction: column; gap: 12px; }
+.crit-card { background: #fff; border: 0.5px solid #d3d1c7; border-radius: 12px; overflow: hidden; }
+.crit-header { display: flex; align-items: center; gap: 10px; padding: 10px 14px 8px; border-bottom: 0.5px solid #d3d1c7; }
+.crit-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.crit-title { font-size: 13px; font-weight: 500; }
+.crit-abbr { font-size: 11px; color: #888780; margin-left: auto; }
+.items { padding: 8px 14px 10px; display: flex; flex-direction: column; gap: 2px; }
+.item-row { display: flex; align-items: center; justify-content: space-between; padding: 5px 0; border-bottom: 0.5px solid #d3d1c7; }
+.item-row:last-child { border-bottom: none; }
+.item-label { font-size: 12.5px; flex: 1; padding-right: 12px; line-height: 1.4; }
+.toggle-group { display: flex; gap: 4px; flex-shrink: 0; }
+.tog {
+  width: 28px; height: 22px; border-radius: 8px; border: 0.5px solid #b4b2a9;
+  background: #f1efe8; font-size: 11px; font-weight: 500;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  color: #5f5e5a; transition: background 0.12s, color 0.12s;
+}
+.tog:hover { background: #d3d1c7; }
+.tog.active-yes { background: #EAF3DE; border-color: #639922; color: #3B6D11; }
+.tog.active-part { background: #FAEEDA; border-color: #BA7517; color: #854F0B; }
+.tog.active-no { background: #FCEBEB; border-color: #A32D2D; color: #791F1F; }
+.summary-bar { margin-top: 1.25rem; background: #f1efe8; border-radius: 12px; border: 0.5px solid #d3d1c7; padding: 14px 16px; }
+.summary-top { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+.band-pill { font-size: 13px; font-weight: 500; padding: 4px 12px; border-radius: 8px; flex-shrink: 0; }
+.score-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.score-chip { font-size: 11px; padding: 3px 8px; border-radius: 8px; border: 0.5px solid #b4b2a9; }
+.feedback-blocks { display: flex; flex-direction: column; gap: 8px; }
+.fb-block { padding: 8px 12px; border-radius: 8px; border-left: 3px solid; font-size: 12.5px; line-height: 1.5; }
+.fb-block.warn { background: #FAEEDA; border-color: #BA7517; color: #633806; }
+.fb-block.danger { background: #FCEBEB; border-color: #A32D2D; color: #501313; }
+.fb-block.ok { background: #EAF3DE; border-color: #3B6D11; color: #173404; }
+.fb-label { font-weight: 500; display: block; margin-bottom: 2px; }
+.reset-btn { margin-top: 10px; padding: 6px 14px; font-size: 12px; border-radius: 8px; border: 0.5px solid #b4b2a9; background: #fff; color: #5f5e5a; cursor: pointer; }
+.reset-btn:hover { background: #f1efe8; }
+.legend { display: flex; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+.leg-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #5f5e5a; }
+.leg-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+.progress-row { display: flex; gap: 6px; margin-top: 8px; margin-bottom: 12px; }
+.prog-seg { height: 4px; flex: 1; border-radius: 2px; background: #d3d1c7; }
+.prog-seg.done-yes { background: #639922; }
+.prog-seg.done-part { background: #BA7517; }
+.prog-seg.done-no { background: #A32D2D; }
+@media print {
+  body { background: #fff; }
+  .reset-btn { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+const CRITERIA = [
+  {
+    id: 'tr', label: 'Task response', abbr: 'TR', color: '#378ADD',
+    items: [
+      { id: 'tr1', label: 'Addresses all parts of the task' },
+      { id: 'tr2', label: 'Position/opinion is clearly stated' },
+      { id: 'tr3', label: 'Ideas are developed with relevant support' },
+      { id: 'tr4', label: 'Introduction paraphrases the question' },
+      { id: 'tr5', label: 'Response stays on topic throughout' },
+    ],
+    advice: {
+      tr1: { part: 'Some parts of the task are addressed but not all — ensure every aspect of the question is covered.', no: 'The task is not fully addressed. Teach students to break down the question and identify every required component before writing.' },
+      tr2: { part: 'Position is present but not always clear — coach students to state their view directly in the introduction and conclusion.', no: 'No clear position or opinion. Remind students that Band 7+ requires a clear, consistent stance throughout the essay.' },
+      tr3: { part: 'Ideas are present but lack development — practice extending each point with an example, explanation, or result.', no: 'Ideas are underdeveloped or too generic. Focus on the "point–evidence–explanation" (PEE) structure in lessons.' },
+      tr4: { part: 'Introduction partially paraphrases the question — work on synonym substitution and sentence restructuring.', no: 'Introduction copies the question word-for-word. Teach paraphrasing strategies: synonym swaps, change of word class, sentence inversion.' },
+      tr5: { part: 'Some off-topic content. Train students to filter ideas — if it does not answer the question directly, cut it.', no: 'Response goes off-topic. Reinforce the habit of re-reading the question after each paragraph to check relevance.' },
+    }
+  },
+  {
+    id: 'cc', label: 'Coherence & cohesion', abbr: 'C&C', color: '#1D9E75',
+    items: [
+      { id: 'cc1', label: 'Ideas are logically sequenced' },
+      { id: 'cc2', label: 'Each paragraph has a clear central topic' },
+      { id: 'cc3', label: 'Cohesive devices are used naturally (not mechanical)' },
+      { id: 'cc4', label: 'Reference and substitution are used correctly' },
+      { id: 'cc5', label: 'Easy to follow without re-reading' },
+    ],
+    advice: {
+      cc1: { part: 'Sequence is mostly clear but ideas occasionally jump — practice outlining before writing.', no: 'Ideas are disorganised. Use structured planning: introduce → body 1 → body 2 → conclusion, each with a clear purpose.' },
+      cc2: { part: 'Some paragraphs mix ideas — introduce the "one idea per paragraph" rule and topic sentence writing practice.', no: 'No clear paragraph structure. Teach topic sentences and how each paragraph should have one controlling idea.' },
+      cc3: { part: 'Cohesive devices are overused or repetitive (e.g. "furthermore, furthermore"). Teach variety and natural placement.', no: 'Little to no linking language. Introduce a bank of discourse markers grouped by function: addition, contrast, cause/effect, example.' },
+      cc4: { part: 'Some awkward pronoun reference or repetition. Practice substituting nouns with pronouns and synonyms.', no: 'Frequent repetition of the same nouns. Teach pronoun referencing and lexical substitution to avoid repetition.' },
+      cc5: { part: 'Occasionally hard to follow. Ask the student: "Can someone unfamiliar with your draft understand it easily?"', no: 'Difficult to follow. Focus on one clear argument per paragraph and explicit signposting.' },
+    }
+  },
+  {
+    id: 'lr', label: 'Lexical resource', abbr: 'LR', color: '#D85A30',
+    items: [
+      { id: 'lr1', label: 'Vocabulary range goes beyond simple/common words' },
+      { id: 'lr2', label: 'Topic-specific vocabulary is used accurately' },
+      { id: 'lr3', label: 'Collocations are natural (e.g. "make a decision", not "do a decision")' },
+      { id: 'lr4', label: 'Word formation is correct (noun/verb/adjective forms)' },
+      { id: 'lr5', label: 'Spelling is mostly accurate' },
+    ],
+    advice: {
+      lr1: { part: 'Vocabulary is adequate but repetitive. Introduce topic-grouped word banks and lexical set activities.', no: 'Very limited vocabulary range. Prioritise building topic-specific word banks and reviewing paraphrasing techniques.' },
+      lr2: { part: 'Topic vocabulary is present but sometimes misused. Focus on meaning and context, not just memorisation.', no: 'Lack of topic-specific vocabulary. Build a habit of pre-task vocabulary activation before writing tasks.' },
+      lr3: { part: 'Some collocation errors. Use concordance-based activities to show natural word combinations in context.', no: 'Frequent collocation errors. Teach students to learn words in chunks (verb + noun, adjective + noun), not in isolation.' },
+      lr4: { part: 'Some word form errors (e.g. using noun instead of adjective). Practice derivation tables for common IELTS topic words.', no: 'Frequent word form errors. Introduce word family tables — noun / verb / adjective / adverb — and gap-fill exercises.' },
+      lr5: { part: 'Some spelling errors, particularly with less common words. Encourage students to build a personal error log.', no: 'Frequent spelling errors. Regular dictation activities and a personal spelling log will help build accuracy over time.' },
+    }
+  },
+  {
+    id: 'gra', label: 'Grammatical range & accuracy', abbr: 'GRA', color: '#7F77DD',
+    items: [
+      { id: 'gra1', label: 'Mix of simple and complex sentence structures used' },
+      { id: 'gra2', label: 'Complex structures are used accurately (not just attempted)' },
+      { id: 'gra3', label: 'Grammar errors do not impede meaning' },
+      { id: 'gra4', label: 'Tense usage is consistent and appropriate' },
+      { id: 'gra5', label: 'Punctuation is mostly correct' },
+    ],
+    advice: {
+      gra1: { part: 'Some variety exists but over-reliance on simple sentences. Practise combining sentences using relative clauses, conditionals, and participles.', no: 'Mostly simple sentences. Introduce complex sentence construction: subordinate clauses, relative clauses, and passive voice as priority grammar areas.' },
+      gra2: { part: 'Complex structures are attempted but produce errors — accuracy over variety. Better one correct complex sentence than three wrong ones.', no: 'Complex structures are not used or are too inaccurate. Provide model sentences and gap-fill activities before expecting independent use.' },
+      gra3: { part: 'Errors are present but mostly understandable. Identify the top recurring error types and target these in dedicated lessons.', no: 'Frequent errors that obscure meaning. Focus grammar instruction on the highest-frequency error types from the student\'s own writing.' },
+      gra4: { part: 'Tense mostly consistent but with occasional slips. Reinforce when to use present simple, present perfect, and past tense in argumentative writing.', no: 'Inconsistent or incorrect tense use. Revisit tense formation and choice — particularly present simple for general statements and facts.' },
+      gra5: { part: 'Some punctuation errors. Practise comma usage with subordinate clauses and conjunctions.', no: 'Punctuation is missing or misused. Run a focused session on commas, full stops, and apostrophes in academic writing.' },
+    }
+  }
+];
+
+const state = { student: '', taskType: 'task2', scores: {} };
+CRITERIA.forEach(c => c.items.forEach(it => state.scores[it.id] = null));
+
+function getBandRange() {
+  const all = Object.values(state.scores).filter(v => v !== null);
+  if (all.length === 0) return null;
+  const pts = all.map(v => v === 'yes' ? 3 : v === 'part' ? 2 : 1);
+  const avg = pts.reduce((a, b) => a + b, 0) / pts.length;
+  if (avg >= 2.7) return '7–8';
+  if (avg >= 2.2) return '6–7';
+  if (avg >= 1.7) return '5–6';
+  return '4–5';
+}
+
+function getBandColor(range) {
+  if (!range) return '#888780';
+  if (range === '7–8') return '#3B6D11';
+  if (range === '6–7') return '#185FA5';
+  if (range === '5–6') return '#BA7517';
+  return '#A32D2D';
+}
+
+function getBandBg(range) {
+  if (!range) return '#F1EFE8';
+  if (range === '7–8') return '#EAF3DE';
+  if (range === '6–7') return '#E6F1FB';
+  if (range === '5–6') return '#FAEEDA';
+  return '#FCEBEB';
+}
+
+function getCritScore(crit) {
+  const vals = crit.items.map(it => state.scores[it.id]).filter(v => v !== null);
+  if (vals.length === 0) return null;
+  const no = vals.filter(v => v === 'no').length;
+  const part = vals.filter(v => v === 'part').length;
+  if (no === 0 && part === 0) return 'strong';
+  if (no >= 2) return 'weak';
+  return 'developing';
+}
+
+function getFeedback() {
+  const blocks = [];
+  CRITERIA.forEach(crit => {
+    crit.items.filter(it => state.scores[it.id] === 'part' || state.scores[it.id] === 'no').forEach(it => {
+      const v = state.scores[it.id];
+      const msg = crit.advice[it.id]?.[v];
+      if (msg) blocks.push({ crit: crit.label, abbr: crit.abbr, label: it.label, msg, level: v === 'no' ? 'danger' : 'warn' });
+    });
+  });
+  return blocks;
+}
+
+function getCompletionPct() {
+  const total = Object.values(state.scores).length;
+  const done = Object.values(state.scores).filter(v => v !== null).length;
+  return Math.round((done / total) * 100);
+}
+
+function render() {
+  const app = document.getElementById('app');
+  const bandRange = getBandRange();
+  const feedback = getFeedback();
+  const pct = getCompletionPct();
+  const allItems = CRITERIA.flatMap(c => c.items);
+
+  let html = `<div class="header"><h2>IELTS Writing Tasks — Assessment Form</h2><p>Mark each item: <strong>Y</strong> = present &nbsp; <strong>~</strong> = partial/inconsistent &nbsp; <strong>N</strong> = missing/weak</p></div>`;
+
+  html += `<div class="meta-row">
+    <input id="stu-name" type="text" placeholder="Student name (optional)" value="${state.student}" oninput="state.student=this.value">
+    <select id="task-sel" onchange="state.taskType=this.value">
+      <option value="task2" ${state.taskType==='task2'?'selected':''}>Writing task 2 (Academic/GT)</option>
+      <option value="task1a" ${state.taskType==='task1a'?'selected':''}>Writing task 1 — Academic</option>
+      <option value="task1g" ${state.taskType==='task1g'?'selected':''}>Writing task 1 — General</option>
+    </select>
+  </div>`;
+
+  html += `<div class="legend">
+    <span class="leg-item"><span class="leg-dot" style="background:#639922"></span> Present</span>
+    <span class="leg-item"><span class="leg-dot" style="background:#BA7517"></span> Partial</span>
+    <span class="leg-item"><span class="leg-dot" style="background:#A32D2D"></span> Missing</span>
+    <span class="leg-item" style="margin-left:auto;font-size:11px;color:#888780">${pct}% assessed</span>
+  </div>`;
+
+  html += `<div class="progress-row">`;
+  allItems.forEach(it => {
+    const v = state.scores[it.id];
+    const cls = v === 'yes' ? 'done-yes' : v === 'part' ? 'done-part' : v === 'no' ? 'done-no' : '';
+    html += `<div class="prog-seg ${cls}"></div>`;
+  });
+  html += `</div>`;
+
+  html += `<div class="criteria-grid">`;
+  CRITERIA.forEach(crit => {
+    const cs = getCritScore(crit);
+    const borderAccent = cs === 'strong' ? '2px solid #639922' : cs === 'weak' ? '2px solid #A32D2D' : '0.5px solid #d3d1c7';
+    html += `<div class="crit-card" style="border: ${borderAccent}">`;
+    html += `<div class="crit-header"><div class="crit-dot" style="background:${crit.color}"></div><span class="crit-title">${crit.label}</span><span class="crit-abbr">${crit.abbr}</span></div>`;
+    html += `<div class="items">`;
+    crit.items.forEach(it => {
+      const v = state.scores[it.id];
+      html += `<div class="item-row">
+        <span class="item-label">${it.label}</span>
+        <div class="toggle-group">
+          <button class="tog ${v==='yes'?'active-yes':''}" onclick="setScore('${it.id}','yes')">Y</button>
+          <button class="tog ${v==='part'?'active-part':''}" onclick="setScore('${it.id}','part')">~</button>
+          <button class="tog ${v==='no'?'active-no':''}" onclick="setScore('${it.id}','no')">N</button>
+        </div>
+      </div>`;
+    });
+    html += `</div></div>`;
+  });
+  html += `</div>`;
+
+  html += `<div class="summary-bar">`;
+  html += `<div class="summary-top">`;
+  if (bandRange) {
+    html += `<span class="band-pill" style="background:${getBandBg(bandRange)};color:${getBandColor(bandRange)};border:0.5px solid ${getBandColor(bandRange)}">Indicative range: Band ${bandRange}</span>`;
+    html += `<span style="font-size:11px;color:#888780">Rough guide only — not an examiner score</span>`;
+  } else {
+    html += `<span style="font-size:13px;color:#5f5e5a">Complete the assessment above to see indicative band range and feedback</span>`;
+  }
+  html += `</div>`;
+
+  html += `<div class="score-chips">`;
+  CRITERIA.forEach(crit => {
+    const cs = getCritScore(crit);
+    const bg = cs === 'strong' ? '#EAF3DE' : cs === 'weak' ? '#FCEBEB' : cs === 'developing' ? '#FAEEDA' : '#F1EFE8';
+    const col = cs === 'strong' ? '#3B6D11' : cs === 'weak' ? '#791F1F' : cs === 'developing' ? '#854F0B' : '#888780';
+    const label = cs === 'strong' ? 'Strong' : cs === 'weak' ? 'Needs work' : cs === 'developing' ? 'Developing' : 'Not assessed';
+    html += `<span class="score-chip" style="background:${bg};color:${col};border-color:${col}">${crit.abbr}: ${label}</span>`;
+  });
+  html += `</div>`;
+
+  if (feedback.length > 0) {
+    html += `<div class="feedback-blocks" style="margin-top:12px">`;
+    feedback.forEach(fb => {
+      html += `<div class="fb-block ${fb.level}"><span class="fb-label">${fb.abbr} — ${fb.label}</span>${fb.msg}</div>`;
+    });
+    html += `</div>`;
+  } else if (pct === 100) {
+    html += `<div class="fb-block ok" style="margin-top:12px"><span class="fb-label">All areas assessed as present</span>This student demonstrates strong command across all four criteria. Focus next on refining sophistication and consistency at higher band levels.</div>`;
+  }
+
+  html += `<button class="reset-btn" onclick="resetAll()">Clear form</button>`;
+  html += `</div>`;
+
+  app.innerHTML = html;
+}
+
+function setScore(id, val) {
+  state.scores[id] = state.scores[id] === val ? null : val;
+  render();
+}
+
+function resetAll() {
+  Object.keys(state.scores).forEach(k => state.scores[k] = null);
+  state.student = '';
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
